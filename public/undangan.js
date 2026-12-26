@@ -127,6 +127,7 @@ $('rsvp').onsubmit=async e=>{e.preventDefault();const h=$('hasil'),t=$('kirim'),
  t.disabled=true;t.textContent='Mengirim';
  try{const d=await kirim('/api/ucapan',{u:DATA.slug,slug:DATA.tamu?.slug,nama:$('nama').value,hadir:hadir()=='1',jumlah:+$('jumlah').value,pesan:$('ucapan').value,situs:$('situs').value});
   h.dataset.jenis='';h.textContent=hadir()=='1'?'Tersimpan. Sampai jumpa di hari bahagia kami.':'Tersimpan. Terima kasih atas doa Anda.';
+  dispatchEvent(new CustomEvent('rayakan',{detail:t}));
   if(d.ucapan){document.querySelector(`#daftar [data-id="${d.ucapan.id}"]`)?.remove();if(d.ucapan.pesan){const k=kartu(d.ucapan);k.className='baru';$('daftar').prepend(k)}pesanKosong($('daftar').children.length?'':'Belum ada ucapan. Jadilah yang pertama mendoakan.')}
   if(DATA.tamu)t.textContent='Perbarui konfirmasi';else{t.textContent=asli;$('ucapan').value=''}
  }catch(x){h.dataset.jenis='galat';h.textContent=x.message;t.textContent=asli}
