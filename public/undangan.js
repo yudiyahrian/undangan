@@ -138,3 +138,5 @@ const henti=()=>{cancelAnimationFrame(jalan);jalan=0;b.setAttribute('aria-presse
 const maju=t=>{y+=Math.min(50,t-lalu)*.06;lalu=t;scrollTo({top:y,behavior:'instant'});if(y>=document.documentElement.scrollHeight-innerHeight)return henti();jalan=requestAnimationFrame(maju)};
 b.onclick=()=>{if(jalan)return henti();y=scrollY;lalu=performance.now();b.setAttribute('aria-pressed','true');jalan=requestAnimationFrame(maju)};
 for(const x of['wheel','pointerdown','keydown'])addEventListener(x,e=>{if(jalan&&(x=='wheel'||!b.contains(e.target)))henti()},{passive:true})}
+
+new IntersectionObserver(e=>document.body.classList.toggle('mengisi',e[0].isIntersecting),{rootMargin:'-55% 0px 0px 0px'}).observe($('rsvp'));

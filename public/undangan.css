@@ -99,11 +99,14 @@ h2{font:400 clamp(34px,7vw,50px)/1.1 var(--disp);text-wrap:balance}
 #hadir h2+p{margin-top:16px;max-width:30em}
 form{display:grid;gap:24px;margin-top:32px}
 label,legend{font-weight:600;padding:0}label.k{display:grid;gap:7px}
-input,select,textarea{font:400 16px/1.4 Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;border:0;border-bottom:1.5px solid var(--g);border-radius:0;padding:11px 2px;min-height:48px;width:100%}
-textarea{min-height:104px;resize:vertical}
+input,select,textarea{font:400 16px/1.4 Figtree,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #7d9488;border-radius:99px;padding:12px 22px;min-height:52px;width:100%;transition:border-color .2s,box-shadow .2s}
+input:hover,select:hover,textarea:hover{border-color:var(--g)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--g);box-shadow:0 0 0 3px #0f3b2e33}
+select{appearance:none;padding-right:48px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f3b2e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 18px center/20px}
+textarea{min-height:128px;border-radius:26px;padding:14px 22px;resize:none;field-sizing:content;max-height:320px}
 fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}legend{margin-bottom:9px}
 .pilih{position:relative;display:grid}.pilih input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
-.pilih span{display:grid;place-items:center;text-align:center;min-height:50px;padding:8px 12px;border:1.5px solid var(--line);border-radius:99px;line-height:1.2;transition:background .2s,border-color .2s,color .2s}
+.pilih span{display:grid;place-items:center;text-align:center;min-height:52px;padding:8px 12px;border:1.5px solid #7d9488;border-radius:99px;line-height:1.2;transition:background .2s,border-color .2s,color .2s}
 .pilih:hover span{border-color:var(--g)}.pilih input:checked+span{background:var(--g);border-color:var(--g);color:#fff}
 .pilih input:focus-visible+span{outline:3px solid #e2a23b;outline-offset:3px}
 .jebakan{position:absolute;left:-9999px}
@@ -159,3 +162,6 @@ footer .n{text-wrap:balance;font:400 calc(clamp(66px,17vw,120px)*var(--s,1))/1 v
 #turut ul{list-style:none;margin:0;padding:0}#turut li{padding:4px 0;overflow-wrap:anywhere}
 #acara .j .btn{margin:22px 4px 0}#acara .j .btn+.btn{margin-top:12px}
 @media(max-width:350px){#menu a{font-size:11px}}
+#bunyi,#otomatis{transition:opacity .25s,visibility .25s}
+/* tombol melayang menyingkir selama tamu mengisi formulir */
+.mengisi #bunyi,.mengisi #otomatis{opacity:0;visibility:hidden}
