@@ -94,9 +94,11 @@ function tampilUndangan() {
           : tombol('Terbitkan', () => { if (kotor) throw new Error('Simpan dulu perubahan isi undangan.'); return aksi('terbitkan', { terbit: true }, 'Undangan sudah terbit'); }, 'utama')))),
     !u.terbit && kurang.length > 0 && el('p', null, `Sebelum terbit, lengkapi: ${kurang.join(', ')}.`),
     u.isi.acara.some(a => a.tanggal && !a.mulai) && el('p', { className: 'redup' }, 'Jam acara belum diisi, jadi undangan hanya menampilkan tanggalnya.'),
-    el('div', { className: 'tab', role: 'tablist' }, [['tamu', `Tamu (${D.tamu.length})`], ['ucapan', `Kehadiran dan ucapan (${D.ucapan.length})`], ['isi', 'Isi undangan'], ...(admin ? [['klien', 'Klien']] : [])].map(([k, t]) =>
+    el('div', { className: 'tab', role: 'tablist' }, [['tamu', `Tamu (${D.tamu.length})`], ['ucapan', `Kehadiran (${D.ucapan.length})`], ['isi', 'Isi undangan'], ...(admin ? [['klien', 'Klien']] : [])].map(([k, t]) =>
       tombol(t, () => { if (k === tab || !bolehPergi()) return; kotor = false; tab = k; tampilUndangan(); }, '', { role: 'tab', 'aria-selected': String(tab === k) }))),
     el('div', { role: 'tabpanel', style: 'display:grid;gap:24px' }, { tamu: panelTamu, ucapan: panelUcapan, isi: panelIsi, klien: panelKlien }[tab]()));
+  // Di layar sempit tab bisa digeser, jadi pastikan tab aktif terlihat.
+  const t = app.querySelector('[aria-selected=true]'); t.parentElement.scrollLeft = t.offsetLeft - t.parentElement.offsetLeft - 40;
 }
 
 const status = t => t.hadir === true ? ['hadir', `Hadir, ${t.jumlah} orang`, 'ya'] : t.hadir === false ? ['tidak', 'Tidak hadir', 'tidak'] : t.dibuka_pada ? ['dibuka', 'Sudah dibuka', ''] : ['belum', 'Belum dibuka', ''];
