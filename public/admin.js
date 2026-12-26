@@ -102,15 +102,72 @@ function tampilUndangan() {
 }
 
 const status = t => t.hadir === true ? ['hadir', `Hadir, ${t.jumlah} orang`, 'ya'] : t.hadir === false ? ['tidak', 'Tidak hadir', 'tidak'] : t.dibuka_pada ? ['dibuka', 'Sudah dibuka', ''] : ['belum', 'Belum dibuka', ''];
+/* Mengenali satu baris tempelan: "1. Pak Budi 0812-3456-7890", baris Excel, atau nama saja. */
+function bacaBaris(b) {
+  b = b.replace(/^\s*(\d{1,3}[.)]|[-•*])\s+/, '').trim();
+  if (/[;\t]/.test(b)) { const [nama, wa, kelompok] = b.split(/[;\t]/); return { nama, wa, kelompok }; }
+  const m = b.match(/(?:\+?62|0)[\s-]?8[\d\s-]{7,}\d/);
+  return m ? { nama: b.replace(m[0], '').replace(/[\s,:()-]+$/, '').trim(), wa: m[0] } : { nama: b };
+}
+/* cara: '' tertutup, 'satu' formulir biasa, 'banyak' tempel daftar, 'kontak' hasil pilih kontak HP. */
+let cara = '', kontak = [], ingat = { kelompok: '', kuota: '2' };
+const fokusNama = () => document.getElementById('namaTamu')?.focus();
+function panelTambah() {
+  const pertama = !D.tamu.length;
+  if (!cara && !pertama) return el('div', { hidden: true });
+  const mode = cara || 'satu', ganti = m => { cara = m; tampilUndangan(); };
+  const kelompokAda = [...new Set(D.tamu.map(t => t.kelompok).filter(Boolean))].sort();
+  const kelompok = isian('Kelompok (boleh dikosongkan)', { value: ingat.kelompok, maxLength: 40, placeholder: 'Keluarga, kantor, tetangga', autocomplete: 'off' });
+  kelompok.i.setAttribute('list', 'kelompokAda'); kelompok.i.oninput = () => { ingat.kelompok = kelompok.i.value; };
+  const kuota = isian('Boleh datang berapa orang?', { tag: 'select' });
+  kuota.i.append(...Array.from({ length: 10 }, (_, i) => el('option', { value: String(i + 1) }, `${i + 1} orang`)));
+  kuota.i.value = ingat.kuota; kuota.i.onchange = () => { ingat.kuota = kuota.i.value; };
+  const umum = [el('div', { className: 'dua' }, kuota, kelompok), el('datalist', { id: 'kelompokAda' }, kelompokAda.map(k => el('option', { value: k })))];
+  const simpan = async (baris, pesan) => {
+    baris = baris.filter(t => t.nama?.trim()).map(t => ({ ...t, kelompok: t.kelompok || ingat.kelompok }));
+    await aksi('tambah', { daftar: baris, kuota: ingat.kuota }, pesan || `${baris.length} tamu ditambahkan`);
+  };
+  const pilihKontak = 'contacts' in navigator && 'ContactsManager' in window && tombol('Pilih dari kontak HP', async () => {
+    const r = await navigator.contacts.select(['name', 'tel'], { multiple: true }).catch(() => { throw new Error('Kontak tidak bisa dibuka. Isi nama secara manual saja.'); });
+    if (!r.length) return;
+    kontak = r.map(k => ({ nama: k.name?.[0] || '', wa: k.tel?.[0] || '' })); ganti('kontak');
+  });
+  const kepala = (judul, ket) => el('div', { className: 'baris antar', style: 'width:100%;flex-wrap:nowrap;align-items:start' }, el('div', null, el('h2', null, judul), ket && el('p', { className: 'redup' }, ket)),
+    !pertama && tombol('Tutup', () => ganti(''), 'polos'));
+
+  if (mode === 'banyak') {
+    const t = isian('Daftar nama', { tag: 'textarea', rows: 8, placeholder: 'Lilis Maryati & Suami\nPak Budi 0812 3456 7890\nKeluarga Bu Siti' });
+    const b = tombol('Simpan semua', () => simpan(t.i.value.split('\n').map(bacaBaris)).then(() => ganti('')), 'utama');
+    t.i.oninput = () => { const n = t.i.value.split('\n').filter(x => bacaBaris(x).nama?.trim()).length; b.textContent = n ? `Simpan ${n} tamu` : 'Simpan semua'; };
+    return el('div', { className: 'panel' }, kepala('Tambah banyak tamu', 'Tulis atau tempel satu nama di setiap baris. Nomor WhatsApp boleh ditulis di belakang nama.'), t, ...umum,
+      el('div', { className: 'baris' }, b, tombol('Kembali isi satu per satu', () => { ganti('satu'); fokusNama(); })));
+  }
+  if (mode === 'kontak') {
+    const w = el('div', { className: 'kontak' }), b = tombol('', () => simpan(kontak).then(() => { kontak = []; ganti('satu'); }), 'utama');
+    const g = () => {
+      if (!kontak.length) return ganti('satu');
+      b.textContent = `Simpan ${kontak.length} tamu`;
+      w.replaceChildren(...kontak.map((k, i) => el('div', null, el('div', null, el('input', { value: k.nama, maxLength: 80, 'aria-label': `Nama tamu ${i + 1}`, oninput: e => { k.nama = e.target.value; } }), el('small', { className: 'redup' }, k.wa || 'Tanpa nomor')), tombol('Hapus', () => { kontak.splice(i, 1); g(); }, 'bahaya polos', { 'aria-label': `Hapus ${k.nama}` }))));
+    };
+    g();
+    return el('div', { className: 'panel' }, kepala('Periksa nama tamu', 'Nama ini akan tertulis di undangan. Rapikan dulu bila perlu, misalnya "Budi Kantor" menjadi "Bapak Budi".'), w, ...umum,
+      el('div', { className: 'baris' }, b, tombol('Batal', () => { kontak = []; ganti('satu'); })));
+  }
+  const nama = isian('Nama tamu', { id: 'namaTamu', required: true, maxLength: 80, placeholder: 'Contoh: Lilis Maryati & Suami', autocomplete: 'off' }, 'Tulis persis seperti yang ingin tampil di undangan.');
+  const wa = isian('Nomor WhatsApp (boleh dikosongkan)', { type: 'tel', placeholder: '0812 3456 7890', autocomplete: 'off' });
+  const b = el('button', { className: 'utama' }, 'Tambah tamu');
+  const f = el('form', { className: 'panel' }, kepala('Tambah tamu'), nama, wa, ...umum, b,
+    el('div', { className: 'lain' }, el('p', { className: 'redup' }, 'Tamunya banyak?'), el('div', { className: 'baris' }, pilihKontak, tombol('Tempel daftar nama', () => ganti('banyak')))));
+  f.onsubmit = e => { e.preventDefault(); jalankan(b, async () => {
+    const n = nama.i.value.trim();
+    if (D.tamu.some(t => t.nama.toLowerCase() === n.toLowerCase()) && !confirm(`${n} sudah ada di daftar. Tambahkan lagi?`)) return;
+    cara = 'satu'; await simpan([{ nama: n, wa: wa.i.value }], `${n} ditambahkan`); fokusNama();
+  }); };
+  return f;
+}
 function panelTamu() {
   const n = k => D.tamu.filter(t => status(t)[0] === k).length;
-  const daftar = isian('Nama tamu', { tag: 'textarea', rows: 6, placeholder: 'Lilis Maryati & Suami\nPak Budi; 081234567890; Kantor' }, 'Satu tamu per baris. Nomor WhatsApp dan kelompok boleh ditambah, pisahkan dengan titik koma. Bisa juga ditempel langsung dari Excel.');
-  const kuota = isian('Maksimal orang per undangan', { type: 'number', min: 1, max: 20, value: 2 });
-  const panel = el('div', { className: 'panel', hidden: D.tamu.length > 0 }, daftar, kuota,
-    tombol('Simpan tamu', async () => {
-      const baris = daftar.i.value.split('\n').filter(b => b.trim()).map(b => { const [nama, wa, kelompok] = b.split(/[;\t]/); return { nama, wa, kelompok }; });
-      await aksi('tambah', { daftar: baris, kuota: kuota.i.value }, `${baris.length} tamu ditambahkan`);
-    }, 'utama'));
+  const panel = panelTambah();
   const badan = el('tbody'), kosong = el('p', { className: 'redup' }, 'Tidak ada tamu yang cocok.');
   const isiTabel = () => {
     const c = cari.toLowerCase(), r = D.tamu.filter(t => (!saring || status(t)[0] === saring) && `${t.nama} ${t.kelompok}`.toLowerCase().includes(c));
@@ -125,7 +182,7 @@ function panelTamu() {
         tombol('Ubah', b => b.closest('tr').replaceWith(ubah(t)), 'polos'))));
   };
   const ubah = t => {
-    const f = { nama: isian('Nama', { value: t.nama, maxLength: 80 }), wa: isian('WhatsApp', { value: t.wa, inputMode: 'tel' }), kelompok: isian('Kelompok', { value: t.kelompok, maxLength: 40 }), kuota: isian('Maksimal orang', { type: 'number', min: 1, max: 20, value: t.kuota }) };
+    const f = { nama: isian('Nama', { value: t.nama, maxLength: 80 }), wa: isian('Nomor WhatsApp', { value: t.wa, inputMode: 'tel' }), kelompok: isian('Kelompok', { value: t.kelompok, maxLength: 40 }), kuota: isian('Boleh datang berapa orang?', { type: 'number', min: 1, max: 20, value: t.kuota }) };
     return el('tr', null, el('td', { colSpan: 4, style: 'text-align:left' }, el('div', { className: 'panel' }, el('div', { className: 'dua' }, Object.values(f)),
       el('div', { className: 'baris' }, tombol('Simpan', () => aksi('ubah', { id: t.id, ...Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.i.value])) }, 'Tamu disimpan'), 'utama'), tombol('Batal', isiTabel),
         tombol('Hapus tamu', () => confirm(`Hapus ${t.nama}? Tautan pribadinya tidak akan berlaku lagi.`) && aksi('hapusTamu', { id: t.id }, 'Tamu dihapus'), 'bahaya')))));
@@ -135,7 +192,7 @@ function panelTamu() {
   const pilih = el('select', { 'aria-label': 'Saring status', style: 'width:auto', onchange: e => { saring = e.target.value; isiTabel(); } },
     [['', `Semua (${D.tamu.length})`], ['belum', `Belum dibuka (${n('belum')})`], ['dibuka', `Dibuka, belum menjawab (${n('dibuka')})`], ['hadir', `Hadir (${n('hadir')})`], ['tidak', `Tidak hadir (${n('tidak')})`]].map(([v, t]) => el('option', { value: v }, t)));
   pilih.value = saring;
-  return [D.tamu.length > 0 && el('div', { className: 'baris' }, kotakCari, pilih, tombol('Tambah tamu', () => { panel.hidden = !panel.hidden; if (!panel.hidden) daftar.i.focus(); }, 'utama')),
+  return [D.tamu.length > 0 && el('div', { className: 'baris' }, kotakCari, pilih, !cara && tombol('Tambah tamu', () => { cara = 'satu'; tampilUndangan(); fokusNama(); }, 'utama')),
     !D.undangan.terbit && D.tamu.length > 0 && el('p', { className: 'redup' }, 'Tautan baru bisa dibuka tamu setelah undangan terbit.'),
     panel, D.tamu.length > 0 && el('table', null, el('thead', null, el('tr', null, ['Nama', 'Kelompok', 'Status', ''].map(t => el('th', null, t)))), badan), D.tamu.length > 0 && kosong].filter(Boolean);
 }
@@ -242,7 +299,7 @@ let kini = '';
 async function arahkan() {
   const id = location.hash.slice(1);
   if (id !== kini && !bolehPergi()) { history.replaceState(null, '', '#' + kini); return; }
-  if (id !== kini) { cari = saring = ''; if (layar !== 'daftar') tab = 'tamu'; }
+  if (id !== kini) { cari = saring = cara = ''; if (layar !== 'daftar') tab = 'tamu'; }
   kini = id; kotor = false;
   try {
     const d = await minta('/api/admin' + (id ? '?u=' + encodeURIComponent(id) : ''));
