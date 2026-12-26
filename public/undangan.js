@@ -12,6 +12,11 @@ const F={
  kantil:'<path fill="#ecdcb8" d="M0 58C-20 34-17-14 0-60 17-14 20 34 0 58Z"/><path fill="#fbf4dc" d="M0 58C-20 34-17-14 0-60-6-12-8 30 0 58Z"/><path fill="#d2bb88" d="M0 58C20 38 18 4 10-28 12 8 10 36 0 58Z"/><path fill="#8b9064" d="M-10 48Q0 40 10 48L4 66H-4Z"/>',
  daun:'<path fill="#8b9064" d="M0 0C-26-24-24-70 0-104 24-70 26-24 0 0Z"/><path fill="#747a4e" d="M0 0C26-24 24-70 0-104Z"/><path d="M0 0V-94M0-24l-13-13M0-46l-14-14M0-66l-10-11M0-24l13-13M0-46l14-14M0-66l10-11" stroke="#b4b88f" stroke-width="1.500" fill="none"/>',
  kuncup:'<path fill="#fff8f4" stroke="#e6c8bf" stroke-width="2" d="M0 44C-24 26-20-14 0-30 20-14 24 26 0 44Z"/><path fill="#f3d6ce" d="M0 44C24 26 20-14 0-30 9-6 10 24 0 44Z"/><path fill="#8b9064" d="M-9-22Q0-40 9-22 0-14-9-22Z"/>'};
+/* di latar terang, tutup hijau kuncup terlihat seperti bintik, jadi untuk tirai dibuat merah muda */
+F.untai=F.kuncup.replace('#8b9064','#eebdb7').replace('#fff8f4','#fdeee9').replace('#f3d6ce','#f3cbc4');
+/* warna di berkas ini memakai palet Anggrek, lalu diterjemahkan ke tema undangan (lib/tema.js) */
+const w=t=>t.replace(/#[0-9a-f]{6}/g,c=>DATA.warna[c]||c);
+for(const k in F)F[k]=w(F[k]);
 $('defs').innerHTML=Object.entries(F).map(([k,v])=>`<g id="${k}">${v}</g>`).join('');
 const use=(k,x,y,z,a=0)=>`<use href="#${k}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)}) scale(${z.toFixed(2)})"/>`;
 
@@ -26,7 +31,7 @@ const use=(k,x,y,z,a=0)=>`<use href="#${k}" transform="translate(${x.toFixed(1)}
  document.querySelector('#krans svg').innerHTML=o}
 
 /* ilustrasi pengganti foto */
-const tile=(bg,items)=>`<rect x="-200" width="800" height="400" fill="${bg}"/>`+items.map(a=>use(...a)).join('');
+const tile=(bg,items)=>`<rect x="-200" width="800" height="400" fill="${w(bg)}"/>`+items.map(a=>use(...a)).join('');
 const T=[
  tile('#d9d9bd',[['daun',70,330,2,-34],['daun',230,350,2.1,30],['daun',150,250,1.7,4],['kantil',84,150,1.1,-18],['kantil',222,128,1.05,20],['kuncup',150,86,.9,8],['melati',90,268,1.15,10],['melati',214,276,1.25,30],['mawar',152,226,1.2,0],['melati',150,352,.95,14]]),
  tile('#f4ddd5',[['daun',60,300,2,-46],['daun',246,300,2,44],['daun',150,170,1.5,0],['mawar',92,250,1.15,20],['mawar',214,232,1.3,60],['melati',150,160,1.2,8],['melati',160,318,1.35,28],['kuncup',60,150,.85,-24],['kuncup',244,120,.9,18],['kantil',150,66,.8,4]]),
@@ -50,8 +55,6 @@ $('cerita')?.style.setProperty('--ronce',`url("data:image/svg+xml,${encodeURICom
 
 /* tirai roncean melati */
 const img=k=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-70 -70 140 140">${F[k]}</svg>`)});
-/* di latar terang, tutup hijau kuncup terlihat seperti bintik, jadi untuk tirai dibuat merah muda */
-F.untai=F.kuncup.replace('#8b9064','#eebdb7').replace('#fff8f4','#fdeee9').replace('#f3d6ce','#f3cbc4');
 Promise.all(['untai','melati','mawar','kantil'].map(img)).then(([ku,me,ma,ka])=>{
  const seg=document.createElement('canvas');seg.width=90;seg.height=132;
  {const c=seg.getContext('2d');for(let i=0;i<3;i++){c.save();c.translate(45,24+i*36);c.rotate(i%2?.42:-.42);c.drawImage(ku,-39,-39,78,78);c.restore()}}

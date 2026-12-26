@@ -274,10 +274,16 @@ function panelIsi() {
   const musik = el('div', { className: 'unggah' });
   const gMusik = () => musik.replaceChildren(...[el('span', null, isi.musik ? 'Lagu sudah terpasang.' : 'Memakai gamelan bawaan.'), pilihBerkas(isi.musik ? 'Ganti lagu' : 'Unggah lagu', 'audio/mpeg,audio/mp4,.mp3,.m4a', false, x => { isi.musik = x; gMusik(); }), isi.musik && el('audio', { controls: true, src: isi.musik, style: 'height:40px;max-width:100%' }), isi.musik && tombol('Hapus lagu', () => { isi.musik = ''; ubah(); gMusik(); }, 'bahaya')].filter(Boolean));
   gMusik();
+  const bungaTema = t => { const d = el('span', { className: 'contoh', style: `background:linear-gradient(${t.latar},${t.tepi})` }); d.innerHTML = `<svg viewBox="0 0 96 60" aria-hidden="true" stroke="none"><path fill="${t.daun}" d="M30 34C14 32 8 22 6 12c14 0 24 8 28 18zM66 34c16-2 22-12 24-22-14 0-24 8-28 18z"/>${[0, 60, 120, 180, 240, 300].map(a => `<circle cx="48" cy="17" r="9" fill="${t.bunga[0]}" transform="rotate(${a} 48 27)"/>`).join('')}<circle cx="48" cy="27" r="9.5" fill="${t.bunga[1]}"/><circle cx="48" cy="27" r="4.5" fill="${t.bunga[2]}"/><rect x="30" y="49" width="36" height="7" rx="3.5" fill="${t.aksen}"/></svg>`; return d; };
+  const coba = el('a', { target: '_blank', rel: 'noopener' }, 'Coba lihat undangan dengan warna ini');
+  const gCoba = () => { coba.href = `/${u.slug}?tema=${isi.tema}`; };
+  gCoba();
+  const tema = el('div', { className: 'tema', role: 'radiogroup', 'aria-label': 'Tema warna' }, D.tema.map(t => el('label', null, el('input', { type: 'radio', name: 'tema', value: t.kunci, checked: t.kunci === isi.tema, onchange: () => { isi.tema = t.kunci; ubah(); gCoba(); } }), bungaTema(t), el('span', null, t.nama))));
   const denah = el('input', { type: 'checkbox', checked: isi.lokasi.denah, onchange: e => { isi.lokasi.denah = e.target.checked; ubah(); } });
   const privat = el('input', { type: 'checkbox', checked: isi.privat, onchange: e => { isi.privat = e.target.checked; ubah(); } });
   const slug = { v: u.slug };
   return [el('div', { id: 'isian' }, ...[
+    bagian('Tema warna', 'Berlaku untuk latar, bunga, tombol, dan gambar pratinjau tautan. Tekan Simpan perubahan setelah memilih.', tema, coba),
     orang(isi.pria, 'Mempelai pria'), orang(isi.wanita, 'Mempelai wanita'),
     bagian('Acara', 'Jam ditulis dalam WIB. Tanpa jam selesai, undangan menulis "sampai selesai".', daftar(isi.acara, { nama: '', tanggal: '', mulai: '', selesai: '', tempat: '' }, 'Tambah acara', o => el('div', { className: 'dua dua2' }, kolom(o, 'nama', 'Nama acara', { placeholder: 'Akad nikah' }), kolom(o, 'tempat', 'Tempat'), kolom(o, 'tanggal', 'Tanggal', { type: 'date' }), el('div', { className: 'jam' }, kolom(o, 'mulai', 'Jam mulai', { type: 'time' }), kolom(o, 'selesai', 'Jam selesai', { type: 'time' }))))),
     bagian('Lokasi', 'Peta dibuat otomatis dari alamat.', kolom(isi.lokasi, 'alamat', 'Alamat lengkap', { tag: 'textarea', rows: 3 }), dua(kolom(isi.lokasi, 'kota', 'Kota di sampul', { placeholder: 'Gunung Putri, Bogor' }), kolom(isi.lokasi, 'maps', 'Tautan Google Maps', { type: 'url', placeholder: 'https://maps.app.goo.gl/...' })), el('label', { style: 'display:flex;gap:10px;align-items:center' }, denah, 'Pakai denah gambar Cluster New Land Cicadas 2')),

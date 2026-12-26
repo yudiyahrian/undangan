@@ -66,7 +66,7 @@ if (!tenang) {
   const c = cv.getContext('2d'); let W, H, P = [], raf = 0, lalu = 0, jeda = 0, buka = false, rata = 16, bingkaiKe = 0, hemat = false;
   const ukur = () => { const d = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 1.3 : 1.6); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
   ukur(); addEventListener('resize', ukur);
-  const isi = k => $(k).innerHTML, KELOPAK = (a, b) => `<path fill="${a}" d="M0 52C-44 30-48-22-20-50-10-58-4-48 0-42 4-48 10-58 20-50 48-22 44 30 0 52Z"/><path fill="${b}" d="M0 52C44 30 48-22 20-50 28-14 22 24 0 52Z"/>`;
+  const isi = k => $(k).innerHTML, warna = JSON.parse($('data').textContent).warna, KELOPAK = (a, b) => `<path fill="${warna[a] || a}" d="M0 52C-44 30-48-22-20-50-10-58-4-48 0-42 4-48 10-58 20-50 48-22 44 30 0 52Z"/><path fill="${warna[b] || b}" d="M0 52C44 30 48-22 20-50 28-14 22 24 0 52Z"/>`;
   const gambar = s => new Promise(ok => { const m = new Image(); m.onload = () => { const k = document.createElement('canvas'); k.width = k.height = 96; k.getContext('2d').drawImage(m, 0, 0, 96, 96); ok(k); }; m.onerror = () => ok(null); m.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-66 -66 132 132">${s}</svg>`); });
   let RUPA = [];
   /* kelopak mawar paling sering, bunga utuh sesekali */

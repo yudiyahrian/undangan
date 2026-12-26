@@ -8,7 +8,9 @@ const kirim = (html, status = 200) => new Response(html, { status, headers: { 'C
 /* "/" menampilkan undangan contoh, "/<slug>" menampilkan undangan dari database. */
 export async function GET(req) {
   const url = new URL(req.url), slug = (url.searchParams.get('u') || '').toLowerCase(), to = (url.searchParams.get('to') || '').trim().slice(0, 120);
-  if (!slug) return kirim(halaman({ isi: CONTOH, nama: to.slice(0, 80), asal: url.origin }));
+  // ?tema= untuk mencoba warna: di undangan contoh oleh siapa saja, di undangan sungguhan hanya oleh pengelola.
+  const coba = url.searchParams.get('tema');
+  if (!slug) return kirim(halaman({ isi: coba ? { ...CONTOH, tema: coba } : CONTOH, nama: to.slice(0, 80), asal: url.origin }));
   try {
     const [[und], [tamu]] = await Promise.all([
       sql('select id, terbit, isi from undangan where slug = $1', [slug]),
@@ -19,6 +21,7 @@ export async function GET(req) {
     if (!und || (!und.terbit && !pengelola)) return kirim(kabar('Undangan tidak ditemukan', 'Periksa lagi tautan yang Anda terima, atau tanyakan kepada pengirimnya.'), 404);
     const t = tamu?.undangan_id === und.id ? tamu : null;
     const isi = rapikan(und.isi);
+    if (coba && pengelola) isi.tema = coba;
     if (isi.privat && !t && !pengelola) return kirim(kabar('Undangan ini khusus untuk tamu undangan', 'Buka lewat tautan pribadi yang dikirimkan kepada Anda. Bila tautannya tidak berfungsi, mintalah yang baru kepada mempelai.'), 403);
     // Tautan pribadi yang tamunya sudah dihapus jangan menampilkan kode mentah.
     const nama = t?.nama ?? (/^[a-z0-9-]+-[a-z0-9]{8}$/.test(to) ? '' : to.slice(0, 80));

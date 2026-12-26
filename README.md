@@ -22,7 +22,7 @@ Perlu Node 22 atau lebih baru.
 ## Cara pakai
 
 1. **Undangan baru**: tempel formulir pemesanan dari klien, atau isi dua nama panggilan. Undangan mulai sebagai draf.
-2. **Isi undangan**: mempelai, acara, lokasi, cerita, galeri, rekening, alamat kado, musik, pesan WhatsApp.
+2. **Isi undangan**: tema warna, mempelai, acara, lokasi, cerita, galeri, rekening, alamat kado, musik, pesan WhatsApp.
 3. **Terbitkan**.
 4. **Tamu**: isi satu per satu, pilih dari kontak HP (Chrome Android), atau tempel daftar nama. Lalu tekan "Kirim WhatsApp" pada setiap tamu.
 5. **Kehadiran dan ucapan**: lihat jawaban, sembunyikan ucapan, unduh untuk Excel.

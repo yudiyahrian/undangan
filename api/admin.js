@@ -4,6 +4,7 @@ import { bacaFormulir } from '../lib/formulir.js';
 import { sql } from '../lib/db.js';
 import { aman, badan, bulat, json, teks, terlaluSering } from '../lib/http.js';
 import { kosong, kurang, rapikan } from '../lib/isi.js';
+import { daftarTema, kunciTema } from '../lib/tema.js';
 
 const MAKS_ID = 2147483647;
 const id = v => bulat(v, 0, MAKS_ID);
@@ -31,8 +32,9 @@ const rinci = async (u, admin) => {
   ]);
   if (!undangan) return galat('Undangan tidak ada.', 404);
   undangan.isi = rapikan(undangan.isi);
+  undangan.isi.tema = kunciTema(undangan.isi.tema);
   if (!admin) { delete undangan.pesanan; delete undangan.ada_sandi; }
-  return json({ admin, undangan, tamu, ucapan, kurang: kurang(undangan.isi) });
+  return json({ admin, undangan, tamu, ucapan, tema: daftarTema(), kurang: kurang(undangan.isi) });
 };
 
 /* Setiap perintah menerima u (id undangan) dan hanya menyentuh data undangan itu. */
@@ -66,7 +68,8 @@ const aksi = {
   async simpanIsi(u, b, admin) {
     const [lama] = await sql('select terbit, slug from undangan where id = $1', [u]);
     // Alamat undangan hanya boleh diganti admin.
-    const isi = rapikan(b.isi), slug = admin ? teks(b.slug, 60).toLowerCase() : lama?.slug || '';
+    const isi = rapikan(b.isi); isi.tema = kunciTema(isi.tema);
+    const slug = admin ? teks(b.slug, 60).toLowerCase() : lama?.slug || '';
     if (!slugSah(slug)) return galat('Alamat undangan minimal 3 karakter: huruf kecil, angka, dan tanda hubung.');
     const k = kurang(isi);
     if (lama?.terbit && k.length) return galat(`Undangan sudah terbit, jadi ini tidak boleh kosong: ${k.join(', ')}.`);

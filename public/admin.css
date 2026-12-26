@@ -31,6 +31,10 @@ td .baris{justify-content:flex-end;flex-wrap:nowrap;gap:4px}td button,td .b{min-
 .lain{width:100%;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
 .kontak{width:100%;display:grid;gap:12px}.kontak>div{display:flex;gap:8px;align-items:start}.kontak>div>div{flex:1}.kontak small{padding-left:12px}
 .dua2{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.tema{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(min-width:560px){.tema{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tema label{position:relative;display:grid;gap:8px;padding:8px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-weight:500;font-size:.95rem;line-height:1.3;text-align:center;align-content:start}.tema label:hover{border-color:var(--field)}
+.tema label:has(:checked){border-color:var(--g);background:var(--mist)}.tema label:has(:focus-visible){outline:3px solid #b08a45;outline-offset:2px}
+.tema input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.contoh{display:block;border-radius:7px;padding:8px}.contoh svg{stroke:none;display:block;width:100%;height:64px}
 .jam{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ucap li{list-style:none;padding:16px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;align-items:start}.ucap .p{white-space:pre-line;margin-top:4px;overflow-wrap:anywhere;max-width:70ch}.ucap .sembunyi{opacity:.6}
 .kosong{padding:36px 0;max-width:52ch;display:grid;gap:14px;justify-items:start}
