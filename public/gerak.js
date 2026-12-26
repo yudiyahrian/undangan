@@ -70,7 +70,7 @@ if (!tenang) {
   const gambar = s => new Promise(ok => { const m = new Image(); m.onload = () => { const k = document.createElement('canvas'); k.width = k.height = 96; k.getContext('2d').drawImage(m, 0, 0, 96, 96); ok(k); }; m.onerror = () => ok(null); m.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-66 -66 132 132">${s}</svg>`); });
   let RUPA = [];
   /* kelopak mawar paling sering, bunga utuh sesekali */
-  const siap = Promise.all([KELOPAK('#bb2a3e', '#93182a'), KELOPAK('#d9566a', '#bb2a3e'), KELOPAK('#a81e30', '#7d1222'), KELOPAK('#f0b9bd', '#e39aa1'), isi('melati'), isi('mawar'), `<g transform="translate(0 50)">${isi('daun')}</g>`].map(gambar)).then(r => { RUPA = r.filter(Boolean); });
+  const siap = Promise.all([KELOPAK('#f3cbc4', '#e3a5a1'), KELOPAK('#eebfbd', '#f3cbc4'), KELOPAK('#d98c8d', '#dd9896'), KELOPAK('#f6d8d2', '#ecbcb8'), isi('melati'), isi('mawar'), `<g transform="translate(0 50)">${isi('daun')}</g>`].map(gambar)).then(r => { RUPA = r.filter(Boolean); });
   const DERET = [0, 1, 2, 3, 0, 1, 3, 4, 4, 5, 6], kecil = () => W < 700;
   const tambah = o => { if (P.length > (kecil() ? 70 : 120) || !RUPA.length) return; const k = DERET[acak(0, DERET.length) | 0]; P.push({ m: RUPA[k % RUPA.length], z: k > 3 ? acak(24, 36) : acak(13, 24), a: acak(0, 6.28), va: acak(-.03, .03), f: acak(0, 6.28), vf: acak(.02, .06), jatuh: acak(.9, 2.6), u: 1, ...o }); };
   const jalan = () => { if (!raf && !document.hidden) { lalu = performance.now(); raf = requestAnimationFrame(bingkai); } };

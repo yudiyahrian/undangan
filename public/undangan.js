@@ -4,21 +4,21 @@ const ring=(n,f,o=0)=>Array.from({length:n},(_,i)=>f(i*360/n+o)).join('');
 const kirim=(url,isi)=>fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(isi)}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.galat||'Belum terkirim. Coba lagi sebentar.');return d},()=>{throw new Error('Tidak ada koneksi. Periksa internet Anda, lalu kirim lagi.')});
 
 /* bunga: melati, mawar, kantil, daun, kuncup */
-const petal=(a,k,c,d)=>`<g transform="rotate(${a}) scale(${k})"><path fill="${c}" stroke="#b9cbb9" stroke-width="1" d="M0 0C-17-12-23-40 0-62 23-40 17-12 0 0Z"/><path fill="${d}" d="M0 0C17-12 23-40 0-62 8-38 6-16 0 0Z"/></g>`;
+const petal=(a,k,c,d)=>`<g transform="rotate(${a}) scale(${k})"><path fill="${c}" stroke="#e6c8bf" stroke-width="1" d="M0 0C-17-12-23-40 0-62 23-40 17-12 0 0Z"/><path fill="${d}" d="M0 0C17-12 23-40 0-62 8-38 6-16 0 0Z"/></g>`;
 const lobe=(a,r,o,c,d)=>`<g transform="rotate(${a})"><circle cy="${-o}" r="${r}" fill="${c}"/><path d="M${-r*.92} ${-o-r*.38}A${r} ${r} 0 0 1 ${r*.92} ${-o-r*.38} ${r*1.15} ${r*1.15} 0 0 0 ${-r*.92} ${-o-r*.38}Z" fill="${d}"/></g>`;
 const F={
- melati:ring(6,a=>petal(a,1,'#fff','#e3ece0'))+ring(5,a=>petal(a,.66,'#fff','#edf3ea'),22)+'<circle r="7" fill="#f1e3a4"/><circle r="3.500" fill="#cdb55a"/>',
- mawar:ring(6,a=>lobe(a,28,33,'#7d1222','#a01c2f'))+ring(5,a=>lobe(a,24,22,'#93182a','#bb2a3e'),20)+ring(4,a=>lobe(a,18,13,'#a81e30','#cf4152'),50)+ring(3,a=>lobe(a,12,6,'#bb2a3e','#dd5e6c'),10)+'<path d="M-7 1a7 7 0 1 1 7 7 4.500 4.500 0 1 1 2-8" fill="none" stroke="#7d1222" stroke-width="2.200" stroke-linecap="round"/>',
- kantil:'<path fill="#f3e6bd" d="M0 58C-20 34-17-14 0-60 17-14 20 34 0 58Z"/><path fill="#fbf4dc" d="M0 58C-20 34-17-14 0-60-6-12-8 30 0 58Z"/><path fill="#dcc888" d="M0 58C20 38 18 4 10-28 12 8 10 36 0 58Z"/><path fill="#5d8a55" d="M-10 48Q0 40 10 48L4 66H-4Z"/>',
- daun:'<path fill="#2f7156" d="M0 0C-26-24-24-70 0-104 24-70 26-24 0 0Z"/><path fill="#245b45" d="M0 0C26-24 24-70 0-104Z"/><path d="M0 0V-94M0-24l-13-13M0-46l-14-14M0-66l-10-11M0-24l13-13M0-46l14-14M0-66l10-11" stroke="#5c9a7c" stroke-width="1.500" fill="none"/>',
- kuncup:'<path fill="#fff" stroke="#b3c6b4" stroke-width="2" d="M0 44C-24 26-20-14 0-30 20-14 24 26 0 44Z"/><path fill="#dfe9dc" d="M0 44C24 26 20-14 0-30 9-6 10 24 0 44Z"/><path fill="#6b9a6a" d="M-9-22Q0-40 9-22 0-14-9-22Z"/>'};
+ melati:ring(6,a=>petal(a,1,'#fff8f4','#f3d3cc'))+ring(5,a=>petal(a,.66,'#fffaf7','#f8e2dc'),22)+'<circle r="7" fill="#f1e3a4"/><circle r="3.500" fill="#b98f4e"/>',
+ mawar:ring(6,a=>lobe(a,28,33,'#dd9896','#eebdb7'))+ring(5,a=>lobe(a,24,22,'#e3a5a1','#f3cbc4'),20)+ring(4,a=>lobe(a,18,13,'#d98c8d','#edb5af'),50)+ring(3,a=>lobe(a,12,6,'#f3cbc4','#cd7a80'),10)+'<path d="M-7 1a7 7 0 1 1 7 7 4.500 4.500 0 1 1 2-8" fill="none" stroke="#bb636c" stroke-width="2.200" stroke-linecap="round"/>',
+ kantil:'<path fill="#ecdcb8" d="M0 58C-20 34-17-14 0-60 17-14 20 34 0 58Z"/><path fill="#fbf4dc" d="M0 58C-20 34-17-14 0-60-6-12-8 30 0 58Z"/><path fill="#d2bb88" d="M0 58C20 38 18 4 10-28 12 8 10 36 0 58Z"/><path fill="#8b9064" d="M-10 48Q0 40 10 48L4 66H-4Z"/>',
+ daun:'<path fill="#8b9064" d="M0 0C-26-24-24-70 0-104 24-70 26-24 0 0Z"/><path fill="#747a4e" d="M0 0C26-24 24-70 0-104Z"/><path d="M0 0V-94M0-24l-13-13M0-46l-14-14M0-66l-10-11M0-24l13-13M0-46l14-14M0-66l10-11" stroke="#b4b88f" stroke-width="1.500" fill="none"/>',
+ kuncup:'<path fill="#fff8f4" stroke="#e6c8bf" stroke-width="2" d="M0 44C-24 26-20-14 0-30 20-14 24 26 0 44Z"/><path fill="#f3d6ce" d="M0 44C24 26 20-14 0-30 9-6 10 24 0 44Z"/><path fill="#8b9064" d="M-9-22Q0-40 9-22 0-14-9-22Z"/>'};
 $('defs').innerHTML=Object.entries(F).map(([k,v])=>`<g id="${k}">${v}</g>`).join('');
 const use=(k,x,y,z,a=0)=>`<use href="#${k}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)}) scale(${z.toFixed(2)})"/>`;
 
 /* karangan bunga */
 {let o='';const at=(d,r)=>[Math.cos(d*Math.PI/180)*r,Math.sin(d*Math.PI/180)*r];
  for(let i=0;i<54;i++){const d=i*360/54,[x,y]=at(d,150);o+=use('daun',x,y,.34+R()*.2,d+90+(i%2?-52:48)+R()*20)}
- o+='<circle r="146" fill="#fff"/>';
+ o+='<circle r="146" fill="#fffdf8"/>';
  const big=[135,315],mid=[108,162,288,342];
  for(let i=0;i<30;i++){const d=i*12+R()*5,[x,y]=at(d,152+R()*8);o+=use(['kuncup','kantil','melati'][i%3],x,y,[.3,.32,.3][i%3]+R()*.06,d+(i%3==2?0:-90)+R()*50)}
  for(const c of mid)for(const [q,k,z] of [[-10,'melati',.44],[0,'mawar',.4],[11,'melati',.38]]){const[x,y]=at(c+q,154+R()*8);o+=use(k,x,y,z,R()*90)}
@@ -28,12 +28,12 @@ const use=(k,x,y,z,a=0)=>`<use href="#${k}" transform="translate(${x.toFixed(1)}
 /* ilustrasi pengganti foto */
 const tile=(bg,items)=>`<rect x="-200" width="800" height="400" fill="${bg}"/>`+items.map(a=>use(...a)).join('');
 const T=[
- tile('#0f3b2e',[['daun',70,330,2,-34],['daun',230,350,2.1,30],['daun',150,250,1.7,4],['kantil',84,150,1.1,-18],['kantil',222,128,1.05,20],['kuncup',150,86,.9,8],['melati',90,268,1.15,10],['melati',214,276,1.25,30],['mawar',152,226,1.2,0],['melati',150,352,.95,14]]),
- tile('#f3d5d3',[['daun',60,300,2,-46],['daun',246,300,2,44],['daun',150,170,1.5,0],['mawar',92,250,1.15,20],['mawar',214,232,1.3,60],['melati',150,160,1.2,8],['melati',160,318,1.35,28],['kuncup',60,150,.85,-24],['kuncup',244,120,.9,18],['kantil',150,66,.8,4]]),
- tile('#a81e30',[['melati',60,70,1.2,0],['melati',232,46,.9,20],['melati',160,186,1.8,12],['melati',30,250,1,34],['melati',268,300,1.3,8],['melati',110,352,1.1,26]]),
- tile('#dfeadb',[['daun',-120,420,3,24],['daun',20,420,3.4,-6],['daun',190,420,3,14],['daun',330,420,3.4,-14],['daun',450,420,3,10],['mawar',-60,190,1.2,0],['mawar',170,150,1.5,40],['mawar',370,200,1.2,20],['melati',60,260,1.1,0],['melati',280,280,1.1,24]]),
- tile('#0f3b2e',Array.from({length:35},(_,i)=>['kuncup',20+(i%5)*65,30+(i/5|0)*62,.78,i%2?9:-9]).concat([['mawar',150,215,1.55,0]])),
- tile('#fff',[['daun',-60,230,2.6,72],['daun',360,190,2.6,-72],['mawar',30,210,1.5,10],['melati',150,200,1.7,0],['mawar',272,200,1.5,50],['kantil',150,60,.9,90],['kantil',150,340,.9,-90]])];
+ tile('#d9d9bd',[['daun',70,330,2,-34],['daun',230,350,2.1,30],['daun',150,250,1.7,4],['kantil',84,150,1.1,-18],['kantil',222,128,1.05,20],['kuncup',150,86,.9,8],['melati',90,268,1.15,10],['melati',214,276,1.25,30],['mawar',152,226,1.2,0],['melati',150,352,.95,14]]),
+ tile('#f4ddd5',[['daun',60,300,2,-46],['daun',246,300,2,44],['daun',150,170,1.5,0],['mawar',92,250,1.15,20],['mawar',214,232,1.3,60],['melati',150,160,1.2,8],['melati',160,318,1.35,28],['kuncup',60,150,.85,-24],['kuncup',244,120,.9,18],['kantil',150,66,.8,4]]),
+ tile('#cfd0ae',[['melati',60,70,1.2,0],['melati',232,46,.9,20],['melati',160,186,1.8,12],['melati',30,250,1,34],['melati',268,300,1.3,8],['melati',110,352,1.1,26]]),
+ tile('#e8e4d3',[['daun',-120,420,3,24],['daun',20,420,3.4,-6],['daun',190,420,3,14],['daun',330,420,3.4,-14],['daun',450,420,3,10],['mawar',-60,190,1.2,0],['mawar',170,150,1.5,40],['mawar',370,200,1.2,20],['melati',60,260,1.1,0],['melati',280,280,1.1,24]]),
+ tile('#d9d9bd',Array.from({length:35},(_,i)=>['kuncup',20+(i%5)*65,30+(i/5|0)*62,.78,i%2?9:-9]).concat([['mawar',150,215,1.55,0]])),
+ tile('#fffaf4',[['daun',-60,230,2.6,72],['daun',360,190,2.6,-72],['mawar',30,210,1.5,10],['melati',150,200,1.7,0],['mawar',272,200,1.5,50],['kantil',150,60,.9,90],['kantil',150,340,.9,-90]])];
 document.querySelectorAll('#mempelai svg').forEach(e=>e.innerHTML=T[e.dataset.t]);
 const rel=$('rel');
 if(rel){
@@ -50,7 +50,9 @@ $('cerita')?.style.setProperty('--ronce',`url("data:image/svg+xml,${encodeURICom
 
 /* tirai roncean melati */
 const img=k=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="-70 -70 140 140">${F[k]}</svg>`)});
-Promise.all(['kuncup','melati','mawar','kantil'].map(img)).then(([ku,me,ma,ka])=>{
+/* di latar terang, tutup hijau kuncup terlihat seperti bintik, jadi untuk tirai dibuat merah muda */
+F.untai=F.kuncup.replace('#8b9064','#eebdb7').replace('#fff8f4','#fdeee9').replace('#f3d6ce','#f3cbc4');
+Promise.all(['untai','melati','mawar','kantil'].map(img)).then(([ku,me,ma,ka])=>{
  const seg=document.createElement('canvas');seg.width=90;seg.height=132;
  {const c=seg.getContext('2d');for(let i=0;i<3;i++){c.save();c.translate(45,24+i*36);c.rotate(i%2?.42:-.42);c.drawImage(ku,-39,-39,78,78);c.restore()}}
  const gantung=(cv,panjang,interaktif)=>{
